@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -10,7 +11,11 @@ import {
   Shirt,
   ZoomIn,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Menu,
+  GalleryVertical,
+  History,
+  SettingsIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ImageUploader from "@/components/style-spectra/image-uploader";
@@ -21,6 +26,7 @@ import { type TryOnSettings, type TryOnResult, type QualityLevel } from "@/lib/t
 import { selectOptimalTryOnApi } from "@/ai/flows/select-optimal-try-on-api";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
 
 const clothingTypes = [
   'auto', 'shirt', 'dress', 'pants', 'jacket', 'skirt', 'sweater', 'coat'
@@ -31,6 +37,17 @@ const qualityLevels: { value: QualityLevel; label: string; time: string }[] = [
     { value: 'high', label: 'High', time: '30-60s' },
     { value: 'ultra', label: 'Ultra', time: '1-3 mins' },
 ];
+
+const exampleImages = {
+    person: [
+        '/examples/person1.jpg',
+        '/examples/person2.jpg',
+    ],
+    clothing: [
+        '/examples/clothing1.jpg',
+        '/examples/clothing2.jpg',
+    ]
+}
 
 export default function Home() {
   const { toast } = useToast();
@@ -73,13 +90,12 @@ export default function Home() {
       "Finalizing...",
     ];
     
-    // Simulate processing steps for visual feedback
     let stepInterval: NodeJS.Timeout | null = null;
     const updateProgress = () => {
         setProcessingProgress(prev => {
             if (prev >= 95) {
                 if (stepInterval) clearInterval(stepInterval);
-                return 95; // Stop at 95% until API call finishes
+                return 95;
             }
             const nextVal = prev + 2;
             const currentStepIndex = Math.floor(nextVal / (100 / (steps.length - 1)));
@@ -120,11 +136,10 @@ export default function Home() {
         description: "An error occurred while generating the try-on. Please try again.",
         action: <AlertCircle className="text-white" />,
       });
-      setIsProcessing(false); // Make sure to turn off processing on failure
+      setIsProcessing(false);
       setProcessingProgress(0);
     } finally {
         if (stepInterval) clearInterval(stepInterval);
-      // Short delay to allow user to see the "Complete!" status before fading out
       setTimeout(() => {
         setIsProcessing(false);
         setProcessingProgress(0);
@@ -138,106 +153,145 @@ export default function Home() {
   
   const canProcess = personImage && clothingImage && !isProcessing;
 
+  const SidebarContent = () => (
+     <div className="w-full h-full bg-card text-card-foreground p-4 flex flex-col gap-4">
+        <div className="flex items-center gap-2 text-2xl font-bold text-primary">
+            <Sparkles />
+            StyleSpectra
+        </div>
+        <Button variant="ghost" className="justify-start gap-2"><GalleryVertical /> Gallery</Button>
+        <Button variant="ghost" className="justify-start gap-2"><History /> History</Button>
+        <Button variant="ghost" className="justify-start gap-2"><SettingsIcon /> Settings</Button>
+    </div>
+  )
+
   return (
     <div className="min-h-screen w-full bg-background font-body text-foreground">
       {isProcessing && (
         <LoadingOverlay progress={processingProgress} statusText={processingStatus} />
       )}
-      <main className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          
-          {/* Column 1 & 2: Inputs */}
-          <Card className="lg:col-span-2">
-            <CardHeader>
-               <CardTitle>
-                Create Your Virtual Try-On
-               </CardTitle>
-            </CardHeader>
-            <CardContent className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                    <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><User className="h-5 w-5"/> Person</h3>
-                    <ImageUploader
-                      id="person-image"
-                      title="Person image"
-                      description="A clear, well-lit photo of a person works best."
-                      icon={<User className="w-8 h-8 text-muted-foreground" />}
-                      onImageUpload={setPersonImage}
-                      image={personImage}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><Shirt className="h-5 w-5"/> Garment</h3>
-                    <ImageUploader
-                      id="clothing-image"
-                      title="Garment image"
-                      description="A high-resolution product image is recommended."
-                      icon={<Shirt className="w-8 h-8 text-muted-foreground" />}
-                      onImageUpload={setClothingImage}
-                      image={clothingImage}
-                    />
-                </div>
-            </CardContent>
-          </Card>
-          
-          {/* Column 3: Result */}
-          <div className="lg:col-span-1 row-start-1 lg:row-start-auto">
-             {result && !isProcessing ? (
-                <ResultsPanel 
-                  result={result} 
-                  onRetry={handleRetry} 
-                  is3DEnabled={settings.enable3D}
-                />
-              ) : (
-                <Card className="sticky top-8">
-                  <CardHeader>
-                     <CardTitle className="flex items-center gap-2">
-                      <Sparkles className="text-primary"/>
-                      Your Result
-                     </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="aspect-[3/4] w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
-                       {isProcessing ? (
-                        <>
-                           <Sparkles className="w-12 h-12 text-muted-foreground mb-4 animate-pulse"/>
-                           <h3 className="font-semibold text-lg text-foreground">Generating...</h3>
-                           <p className="text-sm text-muted-foreground mt-1">This might take a moment.</p>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
-                          <h3 className="font-semibold text-lg text-foreground">Result</h3>
-                          <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
-                        </>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-          </div>
-        </div>
-
-        <div className="mt-8">
-          <SettingsPanel 
-             settings={settings}
-             onSettingsChange={setSettings}
-             clothingTypes={clothingTypes}
-             qualityLevels={qualityLevels}
-          />
-        </div>
-
-        <div className="flex justify-center mt-8">
-            <Button
+      <header className="sticky top-0 z-10 w-full bg-background/80 backdrop-blur-md border-b">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+           <div className="flex items-center gap-2">
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon" className="md:hidden">
+                        <Menu/>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="p-0 w-64">
+                    <SidebarContent />
+                </SheetContent>
+            </Sheet>
+            <div className="hidden md:flex items-center gap-2 text-xl font-bold text-primary">
+                 <Sparkles />
+                 StyleSpectra
+            </div>
+           </div>
+           <Button
               size="lg"
               onClick={handleProcess}
               disabled={!canProcess}
-              className="w-full max-w-md font-bold text-lg"
             >
-              {isProcessing ? "Generating..." : "Run"}
+              {isProcessing ? "Generating..." : "Run Virtual Try-On"}
               <Sparkles className="ml-2 h-5 w-5" />
             </Button>
-          </div>
-      </main>
+        </div>
+      </header>
+      <div className="flex">
+        <aside className="hidden md:block w-64 p-4 border-r">
+             <div className="flex flex-col gap-4 sticky top-20">
+                <Button variant="ghost" className="justify-start gap-2"><GalleryVertical /> Gallery</Button>
+                <Button variant="ghost" className="justify-start gap-2"><History /> History</Button>
+                <Button variant="ghost" className="justify-start gap-2"><SettingsIcon /> Settings</Button>
+            </div>
+        </aside>
+        <main className="flex-1 p-4 md:p-8">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+              
+              <Card className="xl:col-span-2">
+                <CardHeader>
+                   <CardTitle>
+                    Create Your Virtual Try-On
+                   </CardTitle>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><User className="h-5 w-5"/> Person</h3>
+                        <ImageUploader
+                          id="person-image"
+                          title="Person image"
+                          description="A clear, well-lit photo works best."
+                          icon={<User className="w-8 h-8 text-muted-foreground" />}
+                          onImageUpload={setPersonImage}
+                          image={personImage}
+                          exampleImages={exampleImages.person}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><Shirt className="h-5 w-5"/> Garment</h3>
+                        <ImageUploader
+                          id="clothing-image"
+                          title="Garment image"
+                          description="A high-resolution product image."
+                          icon={<Shirt className="w-8 h-8 text-muted-foreground" />}
+                          onImageUpload={setClothingImage}
+                          image={clothingImage}
+                          exampleImages={exampleImages.clothing}
+                        />
+                    </div>
+                </CardContent>
+              </Card>
+              
+              <div className="xl:col-span-1 row-start-1 xl:row-start-auto">
+                 {result && !isProcessing ? (
+                    <ResultsPanel 
+                      result={result} 
+                      onRetry={handleRetry} 
+                      is3DEnabled={settings.enable3D}
+                    />
+                  ) : (
+                    <Card className="sticky top-24">
+                      <CardHeader>
+                         <CardTitle className="flex items-center gap-2">
+                          <Sparkles className="text-primary"/>
+                          Your Result
+                         </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="aspect-[3/4] w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
+                           {isProcessing ? (
+                            <>
+                               <Sparkles className="w-12 h-12 text-muted-foreground mb-4 animate-pulse"/>
+                               <h3 className="font-semibold text-lg text-foreground">Generating...</h3>
+                               <p className="text-sm text-muted-foreground mt-1">This might take a moment.</p>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
+                              <h3 className="font-semibold text-lg text-foreground">Result</h3>
+                              <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
+                            </>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <SettingsPanel 
+                 settings={settings}
+                 onSettingsChange={setSettings}
+                 clothingTypes={clothingTypes}
+                 qualityLevels={qualityLevels}
+              />
+            </div>
+        </main>
+      </div>
     </div>
   );
 }
+
+    

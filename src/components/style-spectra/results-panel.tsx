@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -11,7 +12,8 @@ import {
   ZoomIn,
   ZoomOut,
   ArrowLeft,
-  ArrowRight
+  ArrowRight,
+  Expand
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -19,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Viewer3D from './viewer-3d';
 import { type TryOnResult } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast";
+import * as Dialog from '@radix-ui/react-dialog';
 
 interface ResultsPanelProps {
   result: TryOnResult;
@@ -44,7 +47,8 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
   const handleShare = async () => {
     if (navigator.share && result.resultImageDataUri.startsWith('data:')) {
         try {
-            const blob = await (await fetch(result.resultImageDataUri)).blob();
+            const response = await fetch(result.resultImageDataUri);
+            const blob = await response.blob();
             const file = new File([blob], 'stylespectra-result.png', { type: blob.type });
             await navigator.share({
                 title: 'My StyleSpectra Virtual Try-On',
@@ -54,16 +58,21 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
             toast({ title: "Shared successfully!" });
         } catch (error) {
             console.error('Sharing failed:', error);
-            toast({ variant: 'destructive', title: 'Sharing failed', description: 'Could not share the image.' });
+            // Fallback to copying link if sharing files is not supported
+            handleShareFallback();
         }
     } else {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-             toast({ title: 'Link Copied!', description: 'A shareable link has been copied to your clipboard.' });
-        }).catch(() => {
-             toast({ variant: 'destructive', title: 'Failed to Copy', description: 'Could not copy the link.' });
-        })
+        handleShareFallback();
     }
   };
+
+  const handleShareFallback = () => {
+     navigator.clipboard.writeText(window.location.href).then(() => {
+         toast({ title: 'Link Copied!', description: 'A shareable link has been copied to your clipboard.' });
+    }).catch(() => {
+         toast({ variant: 'destructive', title: 'Failed to Copy', description: 'Could not copy the link.' });
+    })
+  }
 
   const handleSave = () => {
      toast({ title: 'Coming Soon!', description: 'Saving to gallery will be available in a future update.' });
@@ -72,19 +81,39 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
   const qualityColor = result.qualityScore >= 8 ? "text-green-500" : result.qualityScore >= 6 ? "text-yellow-500" : "text-red-500";
 
   return (
-    <div className="space-y-6">
-      <div className="relative aspect-square w-full max-w-2xl mx-auto bg-muted rounded-lg overflow-hidden shadow-inner group">
-        <div className="absolute top-2 left-2 z-10 bg-background/80 text-foreground px-2 py-1 rounded-md text-sm font-medium">Result</div>
-        {is3DEnabled ? (
-          <Viewer3D imageUrl={result.resultImageDataUri} rotation={rotation} zoom={zoom} />
-        ) : (
-          <Image src={result.resultImageDataUri} alt="Try-on result" fill style={{ objectFit: 'contain' }} />
-        )}
-        <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Button size="icon" variant="outline" onClick={() => { /* handle fullscreen */ }} className="h-7 w-7"><ZoomIn className="h-4 w-4"/></Button>
-            <Button size="icon" variant="outline" onClick={handleDownload} className="h-7 w-7"><Download className="h-4 w-4"/></Button>
-        </div>
-      </div>
+    <div className="space-y-6 sticky top-24">
+      <Card>
+          <CardHeader>
+            <CardTitle>Result</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="relative aspect-[3/4] w-full bg-muted rounded-lg overflow-hidden shadow-inner group">
+              {is3DEnabled ? (
+                <Viewer3D imageUrl={result.resultImageDataUri} rotation={rotation} zoom={zoom} />
+              ) : (
+                <Image src={result.resultImageDataUri} alt="Try-on result" fill style={{ objectFit: 'contain' }} />
+              )}
+              <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Dialog.Root>
+                    <Dialog.Trigger asChild>
+                        <Button size="icon" variant="outline" className="h-7 w-7"><Expand className="h-4 w-4"/></Button>
+                    </Dialog.Trigger>
+                    <Dialog.Portal>
+                        <Dialog.Overlay className="bg-black/80 fixed inset-0 z-50" />
+                        <Dialog.Content className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vh] bg-background shadow-lg rounded-lg flex items-center justify-center">
+                           <Image src={result.resultImageDataUri} alt="Try-on result enlarged" fill style={{ objectFit: 'contain' }} />
+                           <Dialog.Close asChild>
+                             <Button variant="ghost" size="icon" className="absolute top-2 right-2"><X /></Button>
+                           </Dialog.Close>
+                        </Dialog.Content>
+                    </Dialog.Portal>
+                  </Dialog.Root>
+                  <Button size="icon" variant="outline" onClick={handleDownload} className="h-7 w-7"><Download className="h-4 w-4"/></Button>
+              </div>
+            </div>
+          </CardContent>
+      </Card>
+
 
       {is3DEnabled && (
         <Card>
@@ -143,3 +172,5 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
 };
 
 export default ResultsPanel;
+
+    
