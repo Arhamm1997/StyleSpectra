@@ -52,16 +52,22 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
   },
   async (input) => {
     const startTime = Date.now();
+
+    // Step 1: Generate a description of the garment.
+    const garmentDetails = await generateGarmentDescription({
+      photoDataUri: input.clothingImageDataUri,
+    });
     
+    // Step 2: Use the description to generate the try-on image.
     const { media } = await ai.generate({
         model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
             { media: { url: input.personImageDataUri } },
             { media: { url: input.clothingImageDataUri } },
-            { text: "Generate a photorealistic image of the person from the first image wearing the garment from the second image. Ensure the fit, lighting, and shadows are natural." }
+            { text: `Generate a photorealistic image of the person from the first image wearing the garment from the second image. The garment is a ${garmentDetails.description}. Ensure the fit, lighting, and shadows are natural.` }
         ],
         config: {
-            responseModalities: ['IMAGE'],
+            responseModalities: ['IMAGE', 'TEXT'],
         }
     });
 
