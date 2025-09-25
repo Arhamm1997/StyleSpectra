@@ -68,8 +68,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   if (image) {
     return (
-      <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center">
-        <Image src={image} alt={title} layout="fill" objectFit="cover" />
+      <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
+        <Image src={image} alt={title} layout="fill" objectFit="contain" />
         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
            <Button variant="destructive" size="icon" onClick={clearImage} aria-label="Remove image">
              <X className="h-5 w-5" />

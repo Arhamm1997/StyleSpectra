@@ -79,10 +79,13 @@ export default function Home() {
       "Finalizing...",
     ];
     
+    // Simulate processing steps for visual feedback
     for (let i = 0; i < steps.length; i++) {
         setProcessingProgress((i / (steps.length -1)) * 100);
         setProcessingStatus(steps[i]);
-        await new Promise(resolve => setTimeout(resolve, 800 * (i + 1))); 
+        if (i < steps.length - 1) { // Don't wait on the last step
+            await new Promise(resolve => setTimeout(resolve, 800 * (i + 1))); 
+        }
     }
 
     try {
@@ -98,6 +101,9 @@ export default function Home() {
       });
 
       setResult(apiResult);
+      setProcessingProgress(100); // Ensure progress is at 100 on success
+      setProcessingStatus("Complete!");
+      
        toast({
         title: "Success!",
         description: "Your virtual try-on is complete.",
@@ -112,8 +118,11 @@ export default function Home() {
         action: <AlertCircle className="text-white" />,
       });
     } finally {
-      setIsProcessing(false);
-      setProcessingProgress(0);
+      // Short delay to allow user to see the "Complete!" status before fading out
+      setTimeout(() => {
+        setIsProcessing(false);
+        setProcessingProgress(0);
+      }, 1000);
     }
   };
 
@@ -139,46 +148,44 @@ export default function Home() {
           </p>
         </header>
 
-        <div className="space-y-8">
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card className="shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                  <User className="text-primary" />
-                  1. Upload Your Photo
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ImageUploader
-                  id="person-image"
-                  title="Upload Your Photo"
-                  description="A clear, well-lit photo of a person works best."
-                  icon={<User className="w-12 h-12 text-muted-foreground" />}
-                  onImageUpload={setPersonImage}
-                  image={personImage}
-                />
-              </CardContent>
-            </Card>
+        <div className="grid grid-cols-1 gap-8">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                <User className="text-primary" />
+                1. Upload Your Photo
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ImageUploader
+                id="person-image"
+                title="Upload Your Photo"
+                description="A clear, well-lit photo of a person works best."
+                icon={<User className="w-12 h-12 text-muted-foreground" />}
+                onImageUpload={setPersonImage}
+                image={personImage}
+              />
+            </CardContent>
+          </Card>
 
-            <Card className="shadow-lg">
-               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                  <Shirt className="text-primary" />
-                  2. Upload Clothing Item
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ImageUploader
-                  id="clothing-image"
-                  title="Upload Clothing Item"
-                  description="A high-resolution product image is recommended."
-                  icon={<Shirt className="w-12 h-12 text-muted-foreground" />}
-                  onImageUpload={setClothingImage}
-                  image={clothingImage}
-                />
-              </CardContent>
-            </Card>
-          </div>
+          <Card className="shadow-lg">
+             <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                <Shirt className="text-primary" />
+                2. Upload Clothing Item
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ImageUploader
+                id="clothing-image"
+                title="Upload Clothing Item"
+                description="A high-resolution product image is recommended."
+                icon={<Shirt className="w-12 h-12 text-muted-foreground" />}
+                onImageUpload={setClothingImage}
+                image={clothingImage}
+              />
+            </CardContent>
+          </Card>
 
           <SettingsPanel
             settings={settings}
@@ -198,8 +205,8 @@ export default function Home() {
               <Sparkles className="ml-2 h-5 w-5" />
             </Button>
           </div>
-
-          {result && (
+          
+          {result && !isProcessing && (
             <Card className="shadow-lg animate-fade-in">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-2xl font-headline">
