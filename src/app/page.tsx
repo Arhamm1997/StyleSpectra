@@ -4,15 +4,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import {
-  Download,
-  SlidersHorizontal,
+  Menu,
   Sparkles,
   User,
   Shirt,
-  ZoomIn,
   CheckCircle2,
   AlertCircle,
-  Menu,
   GalleryVertical,
   History,
   SettingsIcon
@@ -68,6 +65,7 @@ export default function Home() {
   const [processingProgress, setProcessingProgress] = useState(0);
   const [processingStatus, setProcessingStatus] = useState("Initializing...");
   const [result, setResult] = useState<TryOnResult | null>(null);
+  const [showResult, setShowResult] = useState(false);
 
   const handleProcess = async () => {
     if (!personImage || !clothingImage) {
@@ -81,6 +79,7 @@ export default function Home() {
 
     setIsProcessing(true);
     setResult(null);
+    setShowResult(false);
 
     const steps = [
       "Analyzing images...",
@@ -119,9 +118,10 @@ export default function Home() {
 
       if (stepInterval) clearInterval(stepInterval);
       if (apiResult && apiResult.resultImageDataUri) {
-        setResult(apiResult);
         setProcessingProgress(100);
         setProcessingStatus("Complete!");
+        setResult(apiResult);
+        setShowResult(true);
         
          toast({
           title: "Success!",
@@ -140,10 +140,9 @@ export default function Home() {
         description: "An error occurred while generating the try-on. Please try again.",
         action: <AlertCircle className="text-white" />,
       });
-      setIsProcessing(false);
-      setProcessingProgress(0);
+      setShowResult(false);
     } finally {
-        if (stepInterval) clearInterval(stepInterval);
+      if (stepInterval) clearInterval(stepInterval);
       setTimeout(() => {
         setIsProcessing(false);
         setProcessingProgress(0);
@@ -153,6 +152,7 @@ export default function Home() {
 
   const handleRetry = () => {
     setResult(null);
+    setShowResult(false);
   };
   
   const canProcess = personImage && clothingImage && !isProcessing;
@@ -248,7 +248,7 @@ export default function Home() {
               </Card>
               
               <div className="xl:col-span-1 row-start-1 xl:row-start-auto">
-                 {result && !isProcessing ? (
+                 {showResult && result ? (
                     <ResultsPanel 
                       result={result} 
                       onRetry={handleRetry} 
@@ -297,5 +297,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

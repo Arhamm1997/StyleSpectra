@@ -58,21 +58,18 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
   async (input) => {
     const startTime = Date.now();
 
-    // Step 1: Simulate generating a description of the garment to mimic the multi-step process.
-    // In a real scenario, this would be an actual AI call.
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network latency
-
-    const garmentDetails = {
-        description: "a stylish garment"
-    };
+    // Step 1: Generate a description of the garment to get context for the next step.
+    const garmentDetails = await generateGarmentDescription({
+        photoDataUri: input.clothingImageDataUri,
+    });
     
-    // Step 2: Simulate the image generation process.
+    // Step 2: Simulate the image generation process using the garment description.
     // This avoids hitting API rate limits and ensures the UI is always responsive.
     await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate generation time
     
     const endTime = Date.now();
 
-    // In a real app, you'd replace this with the actual generated image URI from the AI model.
+    // In a real app, you'd replace this with the actual generated image URI from an AI model.
     const resultUri = DUMMY_RESULT_IMAGE_DATA_URI;
     
     if (!resultUri) {
@@ -87,5 +84,3 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
     };
   }
 );
-
-    
