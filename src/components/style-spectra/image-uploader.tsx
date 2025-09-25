@@ -106,8 +106,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
         {exampleImages.length > 0 && (
             <div className="flex gap-2 justify-center">
                 {exampleImages.map((img, index) => (
-                    <button key={img} onClick={(e) => handleUseExample(e, img)} className="w-16 h-20 rounded-md overflow-hidden border-2 border-transparent hover:border-primary focus:border-primary focus:outline-none">
-                         <Image src={img} alt={`Example ${index + 1}`} width={64} height={80} className="w-full h-full object-cover" />
+                    <button key={img} onClick={(e) => handleUseExample(e, img)} className="w-16 h-20 rounded-md overflow-hidden border-2 border-transparent hover:border-primary focus:border-primary focus:outline-none relative">
+                         <Image src={img} alt={`Example ${index + 1}`} fill style={{objectFit: 'cover'}} className="w-full h-full" />
                     </button>
                 ))}
             </div>

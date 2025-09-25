@@ -118,15 +118,19 @@ export default function Home() {
       });
 
       if (stepInterval) clearInterval(stepInterval);
-      setResult(apiResult);
-      setProcessingProgress(100);
-      setProcessingStatus("Complete!");
-      
-       toast({
-        title: "Success!",
-        description: "Your virtual try-on is complete.",
-        action: <CheckCircle2 className="text-green-500" />,
-      });
+      if (apiResult && apiResult.resultImageDataUri) {
+        setResult(apiResult);
+        setProcessingProgress(100);
+        setProcessingStatus("Complete!");
+        
+         toast({
+          title: "Success!",
+          description: "Your virtual try-on is complete.",
+          action: <CheckCircle2 className="text-green-500" />,
+        });
+      } else {
+        throw new Error("API did not return a valid result.");
+      }
     } catch (error) {
       if (stepInterval) clearInterval(stepInterval);
       console.error("Error during try-on process:", error);
