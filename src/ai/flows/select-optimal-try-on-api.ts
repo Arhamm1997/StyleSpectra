@@ -51,12 +51,15 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
   },
   async (input) => {
     const startTime = Date.now();
-    // This is a dummy data URI. In a real application, you would make an API call.
-    const dummyResult = `https://picsum.photos/seed/${Math.random()}/800/1200`;
+    
+    // Simulate API call and generate a placeholder image URL
+    const seed = Math.random();
+    const resultImageUrl = `https://picsum.photos/seed/${seed}/800/1200`;
+
     const endTime = Date.now();
 
     return {
-      resultImageDataUri: input.personImageDataUri,
+      resultImageDataUri: resultImageUrl,
       qualityScore: 8.5,
       processingTime: endTime - startTime,
       apiUsed: 'Gemini Pro Vision',
