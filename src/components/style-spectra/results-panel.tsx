@@ -73,12 +73,17 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
 
   return (
     <div className="space-y-6">
-      <div className="relative aspect-[3/4] w-full max-w-2xl mx-auto bg-muted rounded-lg overflow-hidden shadow-inner">
+      <div className="relative aspect-square w-full max-w-2xl mx-auto bg-muted rounded-lg overflow-hidden shadow-inner group">
+        <div className="absolute top-2 left-2 z-10 bg-background/80 text-foreground px-2 py-1 rounded-md text-sm font-medium">Result</div>
         {is3DEnabled ? (
           <Viewer3D imageUrl={result.resultImageDataUri} rotation={rotation} zoom={zoom} />
         ) : (
           <Image src={result.resultImageDataUri} alt="Try-on result" layout="fill" objectFit="contain" />
         )}
+        <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button size="icon" variant="outline" onClick={() => { /* handle fullscreen */ }} className="h-7 w-7"><ZoomIn className="h-4 w-4"/></Button>
+            <Button size="icon" variant="outline" onClick={handleDownload} className="h-7 w-7"><Download className="h-4 w-4"/></Button>
+        </div>
       </div>
 
       {is3DEnabled && (

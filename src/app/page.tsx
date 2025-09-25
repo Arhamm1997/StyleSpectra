@@ -50,7 +50,7 @@ export default function Home() {
     preserveDetails: true,
     lightingAdjustment: true,
     shadowGeneration: true,
-    enable3D: true,
+    enable3D: false, // 3D view disabled to match screenshot
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -137,92 +137,66 @@ export default function Home() {
       {isProcessing && (
         <LoadingOverlay progress={processingProgress} statusText={processingStatus} />
       )}
-      <main className="container mx-auto px-4 py-8 md:py-16">
-        <header className="text-center mb-12 md:mb-16">
-          <h1 className="font-headline text-4xl md:text-6xl font-bold text-primary mb-2">
-            StyleSpectra
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto text-balance">
-            Experience ultra-realistic clothing try-on with perfect fitting and
-            3D visualization.
-          </p>
-        </header>
+      <main className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Column 1: Upload Person Image */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-center">Step 1. Upload a person image <Download className="inline-block h-5 w-5"/></h2>
+            <ImageUploader
+              id="person-image"
+              title="Person image"
+              description="A clear, well-lit photo of a person works best."
+              icon={<User className="w-8 h-8 text-muted-foreground" />}
+              onImageUpload={setPersonImage}
+              image={personImage}
+            />
+          </div>
 
-        <div className="grid grid-cols-1 gap-8">
-          <Card className="shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                <User className="text-primary" />
-                1. Upload Your Photo
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ImageUploader
-                id="person-image"
-                title="Upload Your Photo"
-                description="A clear, well-lit photo of a person works best."
-                icon={<User className="w-12 h-12 text-muted-foreground" />}
-                onImageUpload={setPersonImage}
-                image={personImage}
-              />
-            </CardContent>
-          </Card>
+          {/* Column 2: Upload Garment Image */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-center">Step 2. Upload a garment image <Download className="inline-block h-5 w-5"/></h2>
+            <ImageUploader
+              id="clothing-image"
+              title="Garment image"
+              description="A high-resolution product image is recommended."
+              icon={<Shirt className="w-8 h-8 text-muted-foreground" />}
+              onImageUpload={setClothingImage}
+              image={clothingImage}
+            />
+          </div>
+          
+          {/* Column 3: Result */}
+          <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-center">Step 3. Press "Run" to get try-on results</h2>
+              {result && !isProcessing ? (
+                <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
+                   <Image src={result.resultImageDataUri} alt="Try-on result" layout="fill" objectFit="contain" />
+                   <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button size="icon" variant="outline" onClick={() => { /* handle fullscreen */ }}><ZoomIn className="h-4 w-4"/></Button>
+                      <Button size="icon" variant="outline" onClick={() => { /* handle download */}}><Download className="h-4 w-4"/></Button>
+                   </div>
+                </div>
+              ) : (
+                <div className="aspect-square w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
+                  <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
+                  <h3 className="font-semibold text-lg text-foreground">Result</h3>
+                  <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
+                </div>
+              )}
+          </div>
+        </div>
 
-          <Card className="shadow-lg">
-             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                <Shirt className="text-primary" />
-                2. Upload Clothing Item
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ImageUploader
-                id="clothing-image"
-                title="Upload Clothing Item"
-                description="A high-resolution product image is recommended."
-                icon={<Shirt className="w-12 h-12 text-muted-foreground" />}
-                onImageUpload={setClothingImage}
-                image={clothingImage}
-              />
-            </CardContent>
-          </Card>
-
-          <SettingsPanel
-            settings={settings}
-            onSettingsChange={setSettings}
-            clothingTypes={clothingTypes}
-            qualityLevels={qualityLevels}
-          />
-
-          <div className="flex justify-center pt-4">
+        <div className="flex justify-center pt-8">
             <Button
               size="lg"
               onClick={handleProcess}
               disabled={!canProcess}
               className="w-full max-w-md font-bold text-lg"
             >
-              {isProcessing ? "Generating..." : "Generate Virtual Try-On"}
+              {isProcessing ? "Generating..." : "Run"}
               <Sparkles className="ml-2 h-5 w-5" />
             </Button>
           </div>
-          
-          {result && !isProcessing && (
-            <Card className="shadow-lg animate-fade-in">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                   <Sparkles className="text-accent" />
-                  3. Your Style, Visualized
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResultsPanel result={result} onRetry={handleRetry} is3DEnabled={settings.enable3D}/>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-        <footer className="text-center mt-16 text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} StyleSpectra. All rights reserved.</p>
-        </footer>
       </main>
     </div>
   );

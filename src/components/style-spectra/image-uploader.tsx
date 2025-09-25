@@ -69,10 +69,11 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   if (image) {
     return (
       <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
+        <div className="absolute top-2 left-2 z-10 bg-background/80 text-foreground px-2 py-1 rounded-md text-sm font-medium">{title}</div>
         <Image src={image} alt={title} layout="fill" objectFit="contain" />
-        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-           <Button variant="destructive" size="icon" onClick={clearImage} aria-label="Remove image">
-             <X className="h-5 w-5" />
+        <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+           <Button variant="destructive" size="icon" onClick={clearImage} aria-label="Remove image" className="h-7 w-7">
+             <X className="h-4 w-4" />
            </Button>
         </div>
       </div>
@@ -86,12 +87,12 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
         ${isDragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50 hover:bg-primary/5"}`}
     >
       <input {...getInputProps()} id={id} />
-      <div className="p-4 bg-primary/10 rounded-full mb-4">{icon}</div>
-      <h3 className="font-semibold text-lg text-foreground">{title}</h3>
-      <p className="text-sm text-muted-foreground mt-1">{description}</p>
-      <div className="mt-4 text-sm text-accent font-semibold flex items-center gap-2">
-        <Upload className="w-4 h-4" />
-        <span>{isDragActive ? "Drop to upload" : "Drag & drop or click to upload"}</span>
+      <div className="p-3 bg-primary/10 rounded-full mb-3">{icon}</div>
+      <h3 className="font-semibold text-base text-foreground">{title}</h3>
+      <p className="text-xs text-muted-foreground mt-1">{description}</p>
+      <div className="mt-3 text-xs text-accent font-semibold flex items-center gap-1">
+        <Upload className="w-3 h-3" />
+        <span>{isDragActive ? "Drop to upload" : "Drag & drop or click"}</span>
       </div>
     </div>
   );
