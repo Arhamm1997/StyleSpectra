@@ -49,46 +49,33 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
     inputSchema: SelectOptimalTryOnApiInputSchema,
     outputSchema: SelectOptimalTryOnApiOutputSchema,
   },
-  async input => {
-    // Placeholder implementation - replace with actual API selection logic
-    // This example just returns dummy data
-    console.log('Running selectOptimalTryOnApiFlow with input: ' + JSON.stringify(input));
+  async (input) => {
+    const startTime = Date.now();
 
-    // Simulate API call and response
-    const apiResults = [
-      {
-        apiName: 'API 1',
-        qualityScore: 7,
-        processingTime: 2000,
-        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
+    const { media } = await ai.generate({
+      model: 'googleai/gemini-2.5-flash-image-preview',
+      prompt: [
+        { media: { url: input.personImageDataUri } },
+        { media: { url: input.clothingImageDataUri } },
+        { text: `Virtually try on the provided garment on the person in the image. Enhance fitting: ${input.enhanceFitting}, Preserve details: ${input.preserveDetails}, Adjust lighting: ${input.lightingAdjustment}, Generate shadows: ${input.shadowGeneration}.` },
+      ],
+      config: {
+        responseModalities: ['IMAGE'],
       },
-      {
-        apiName: 'API 2',
-        qualityScore: 8,
-        processingTime: 3000,
-        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
-      },
-      {
-        apiName: 'API 3',
-        qualityScore: 9,
-        processingTime: 4000,
-        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
-      },
-    ];
+    });
 
-    //Select the highest quality score.
-    let bestResult = apiResults[0];
-    for(let result of apiResults) {
-      if(result.qualityScore > bestResult.qualityScore){
-        bestResult = result;
-      }
+    const endTime = Date.now();
+    const processingTime = endTime - startTime;
+
+    if (!media?.url) {
+      throw new Error('Image generation failed.');
     }
 
     return {
-      resultImageDataUri: bestResult.resultImageDataUri,
-      qualityScore: bestResult.qualityScore,
-      processingTime: bestResult.processingTime,
-      apiUsed: bestResult.apiName,
+      resultImageDataUri: media.url,
+      qualityScore: 8.5, // Placeholder score
+      processingTime: processingTime,
+      apiUsed: 'Gemini 2.5 Flash Image',
     };
   }
 );

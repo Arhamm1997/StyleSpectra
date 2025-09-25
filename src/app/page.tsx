@@ -74,13 +74,20 @@ export default function Home() {
     ];
     
     // Simulate processing steps for visual feedback
-    for (let i = 0; i < steps.length; i++) {
-        setProcessingProgress((i / (steps.length -1)) * 100);
-        setProcessingStatus(steps[i]);
-        if (i < steps.length - 1) { // Don't wait on the last step
-            await new Promise(resolve => setTimeout(resolve, 800 * (i + 1))); 
-        }
-    }
+    let stepInterval: NodeJS.Timeout | null = null;
+    const updateProgress = () => {
+        setProcessingProgress(prev => {
+            if (prev >= 95) {
+                if (stepInterval) clearInterval(stepInterval);
+                return 95; // Stop at 95% until API call finishes
+            }
+            const nextVal = prev + 2;
+            const currentStepIndex = Math.floor(nextVal / (100 / (steps.length - 1)));
+            setProcessingStatus(steps[currentStepIndex] || "Finalizing...");
+            return nextVal;
+        });
+    };
+    stepInterval = setInterval(updateProgress, 100);
 
     try {
       const apiResult = await selectOptimalTryOnApi({
@@ -94,14 +101,9 @@ export default function Home() {
         clothingType: settings.clothingType,
       });
 
-      // Using placeholder image for now as the API returns dummy data
-      const finalResult = {
-        ...apiResult,
-        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`
-      };
-
-      setResult(finalResult);
-      setProcessingProgress(100); // Ensure progress is at 100 on success
+      if (stepInterval) clearInterval(stepInterval);
+      setResult(apiResult);
+      setProcessingProgress(100);
       setProcessingStatus("Complete!");
       
        toast({
@@ -110,6 +112,7 @@ export default function Home() {
         action: <CheckCircle2 className="text-green-500" />,
       });
     } catch (error) {
+      if (stepInterval) clearInterval(stepInterval);
       console.error("Error during try-on process:", error);
       toast({
         variant: "destructive",
@@ -117,7 +120,10 @@ export default function Home() {
         description: "An error occurred while generating the try-on. Please try again.",
         action: <AlertCircle className="text-white" />,
       });
+      setIsProcessing(false); // Make sure to turn off processing on failure
+      setProcessingProgress(0);
     } finally {
+        if (stepInterval) clearInterval(stepInterval);
       // Short delay to allow user to see the "Complete!" status before fading out
       setTimeout(() => {
         setIsProcessing(false);
