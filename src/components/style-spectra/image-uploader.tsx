@@ -68,8 +68,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   if (image) {
     return (
-      <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
-        <div className="absolute top-2 left-2 z-10 bg-background/80 text-foreground px-2 py-1 rounded-md text-sm font-medium">{title}</div>
+      <div className="relative group aspect-[3/4] w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
         <Image src={image} alt={title} layout="fill" objectFit="contain" />
         <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
            <Button variant="destructive" size="icon" onClick={clearImage} aria-label="Remove image" className="h-7 w-7">
@@ -83,7 +82,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   return (
     <div
       {...getRootProps()}
-      className={`aspect-square w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 cursor-pointer transition-colors
+      className={`aspect-[3/4] w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 cursor-pointer transition-colors
         ${isDragActive ? "border-primary bg-primary/10" : "border-border hover:border-primary/50 hover:bg-primary/5"}`}
     >
       <input {...getInputProps()} id={id} />

@@ -60,19 +60,19 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
         apiName: 'API 1',
         qualityScore: 7,
         processingTime: 2000,
-        resultImageDataUri: 'data:image/png;base64,dummydata1',
+        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
       },
       {
         apiName: 'API 2',
         qualityScore: 8,
         processingTime: 3000,
-        resultImageDataUri: 'data:image/png;base64,dummydata2',
+        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
       },
       {
         apiName: 'API 3',
         qualityScore: 9,
         processingTime: 4000,
-        resultImageDataUri: 'data:image/png;base64,dummydata3',
+        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`,
       },
     ];
 

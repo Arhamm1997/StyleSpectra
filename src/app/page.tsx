@@ -4,22 +4,15 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   Download,
-  Rotate3d,
-  Save,
-  Share2,
   SlidersHorizontal,
   Sparkles,
   User,
   Shirt,
   ZoomIn,
-  ZoomOut,
-  RefreshCw,
-  X,
   CheckCircle2,
   AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ImageUploader from "@/components/style-spectra/image-uploader";
 import SettingsPanel from "@/components/style-spectra/settings-panel";
 import ResultsPanel from "@/components/style-spectra/results-panel";
@@ -27,6 +20,7 @@ import LoadingOverlay from "@/components/style-spectra/loading-overlay";
 import { type TryOnSettings, type TryOnResult, type QualityLevel } from "@/lib/types";
 import { selectOptimalTryOnApi } from "@/ai/flows/select-optimal-try-on-api";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 const clothingTypes = [
   'auto', 'shirt', 'dress', 'pants', 'jacket', 'skirt', 'sweater', 'coat'
@@ -50,7 +44,7 @@ export default function Home() {
     preserveDetails: true,
     lightingAdjustment: true,
     shadowGeneration: true,
-    enable3D: false, // 3D view disabled to match screenshot
+    enable3D: false,
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -100,7 +94,13 @@ export default function Home() {
         clothingType: settings.clothingType,
       });
 
-      setResult(apiResult);
+      // Using placeholder image for now as the API returns dummy data
+      const finalResult = {
+        ...apiResult,
+        resultImageDataUri: `https://picsum.photos/seed/${Math.random()}/800/1200`
+      };
+
+      setResult(finalResult);
       setProcessingProgress(100); // Ensure progress is at 100 on success
       setProcessingStatus("Complete!");
       
@@ -138,55 +138,79 @@ export default function Home() {
         <LoadingOverlay progress={processingProgress} statusText={processingStatus} />
       )}
       <main className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Column 1: Upload Person Image */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-center">Step 1. Upload a person image <Download className="inline-block h-5 w-5"/></h2>
-            <ImageUploader
-              id="person-image"
-              title="Person image"
-              description="A clear, well-lit photo of a person works best."
-              icon={<User className="w-8 h-8 text-muted-foreground" />}
-              onImageUpload={setPersonImage}
-              image={personImage}
-            />
-          </div>
-
-          {/* Column 2: Upload Garment Image */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-center">Step 2. Upload a garment image <Download className="inline-block h-5 w-5"/></h2>
-            <ImageUploader
-              id="clothing-image"
-              title="Garment image"
-              description="A high-resolution product image is recommended."
-              icon={<Shirt className="w-8 h-8 text-muted-foreground" />}
-              onImageUpload={setClothingImage}
-              image={clothingImage}
-            />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          
+          {/* Column 1 & 2: Inputs */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+               <CardTitle>
+                Create Your Virtual Try-On
+               </CardTitle>
+            </CardHeader>
+            <CardContent className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><User className="h-5 w-5"/> Person</h3>
+                    <ImageUploader
+                      id="person-image"
+                      title="Person image"
+                      description="A clear, well-lit photo of a person works best."
+                      icon={<User className="w-8 h-8 text-muted-foreground" />}
+                      onImageUpload={setPersonImage}
+                      image={personImage}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-center flex items-center justify-center gap-2"><Shirt className="h-5 w-5"/> Garment</h3>
+                    <ImageUploader
+                      id="clothing-image"
+                      title="Garment image"
+                      description="A high-resolution product image is recommended."
+                      icon={<Shirt className="w-8 h-8 text-muted-foreground" />}
+                      onImageUpload={setClothingImage}
+                      image={clothingImage}
+                    />
+                </div>
+            </CardContent>
+          </Card>
           
           {/* Column 3: Result */}
-          <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-center">Step 3. Press "Run" to get try-on results</h2>
-              {result && !isProcessing ? (
-                <div className="relative group aspect-square w-full rounded-lg overflow-hidden border-2 border-dashed border-border flex items-center justify-center bg-muted/20">
-                   <Image src={result.resultImageDataUri} alt="Try-on result" layout="fill" objectFit="contain" />
-                   <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button size="icon" variant="outline" onClick={() => { /* handle fullscreen */ }}><ZoomIn className="h-4 w-4"/></Button>
-                      <Button size="icon" variant="outline" onClick={() => { /* handle download */}}><Download className="h-4 w-4"/></Button>
-                   </div>
-                </div>
+          <div className="lg:col-span-1 row-start-1 lg:row-start-auto">
+             {result && !isProcessing ? (
+                <ResultsPanel 
+                  result={result} 
+                  onRetry={handleRetry} 
+                  is3DEnabled={settings.enable3D}
+                />
               ) : (
-                <div className="aspect-square w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
-                  <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
-                  <h3 className="font-semibold text-lg text-foreground">Result</h3>
-                  <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
-                </div>
+                <Card className="sticky top-8">
+                  <CardHeader>
+                     <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="text-primary"/>
+                      Your Result
+                     </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="aspect-[3/4] w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
+                      <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
+                      <h3 className="font-semibold text-lg text-foreground">Result</h3>
+                      <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
+                    </div>
+                  </CardContent>
+                </Card>
               )}
           </div>
         </div>
 
-        <div className="flex justify-center pt-8">
+        <div className="mt-8">
+          <SettingsPanel 
+             settings={settings}
+             onSettingsChange={setSettings}
+             clothingTypes={clothingTypes}
+             qualityLevels={qualityLevels}
+          />
+        </div>
+
+        <div className="flex justify-center mt-8">
             <Button
               size="lg"
               onClick={handleProcess}
