@@ -119,9 +119,6 @@ export default function Home() {
 
   const handleRetry = () => {
     setResult(null);
-    // Optionally reset images
-    // setPersonImage(null);
-    // setClothingImage(null);
   };
   
   const canProcess = personImage && clothingImage && !isProcessing;
@@ -143,15 +140,15 @@ export default function Home() {
         </header>
 
         <div className="space-y-8">
-          <Card className="overflow-hidden shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                <Sparkles className="text-accent" />
-                Start Your Virtual Try-On
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-8">
-              <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-8">
+            <Card className="shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                  <User className="text-primary" />
+                  1. Upload Your Photo
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
                 <ImageUploader
                   id="person-image"
                   title="Upload Your Photo"
@@ -160,6 +157,17 @@ export default function Home() {
                   onImageUpload={setPersonImage}
                   image={personImage}
                 />
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-lg">
+               <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                  <Shirt className="text-primary" />
+                  2. Upload Clothing Item
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
                 <ImageUploader
                   id="clothing-image"
                   title="Upload Clothing Item"
@@ -168,35 +176,35 @@ export default function Home() {
                   onImageUpload={setClothingImage}
                   image={clothingImage}
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </div>
 
-              <SettingsPanel
-                settings={settings}
-                onSettingsChange={setSettings}
-                clothingTypes={clothingTypes}
-                qualityLevels={qualityLevels}
-              />
+          <SettingsPanel
+            settings={settings}
+            onSettingsChange={setSettings}
+            clothingTypes={clothingTypes}
+            qualityLevels={qualityLevels}
+          />
 
-              <div className="flex justify-center pt-4">
-                <Button
-                  size="lg"
-                  onClick={handleProcess}
-                  disabled={!canProcess}
-                  className="w-full max-w-md font-bold text-lg"
-                >
-                  {isProcessing ? "Generating..." : "Generate Virtual Try-On"}
-                  <Sparkles className="ml-2 h-5 w-5" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="flex justify-center pt-4">
+            <Button
+              size="lg"
+              onClick={handleProcess}
+              disabled={!canProcess}
+              className="w-full max-w-md font-bold text-lg"
+            >
+              {isProcessing ? "Generating..." : "Generate Virtual Try-On"}
+              <Sparkles className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
 
           {result && (
             <Card className="shadow-lg animate-fade-in">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-2xl font-headline">
                    <Sparkles className="text-accent" />
-                  Your Style, Visualized
+                  3. Your Style, Visualized
                 </CardTitle>
               </CardHeader>
               <CardContent>
