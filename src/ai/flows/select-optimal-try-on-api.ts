@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { generateGarmentDescription } from './generate-garment-description';
 
 const SelectOptimalTryOnApiInputSchema = z.object({
   personImageDataUri: z
@@ -43,6 +44,25 @@ export async function selectOptimalTryOnApi(input: SelectOptimalTryOnApiInput): 
   return selectOptimalTryOnApiFlow(input);
 }
 
+const tryOnPrompt = ai.definePrompt({
+    name: 'virtualTryOnPrompt',
+    input: {
+        schema: z.object({
+            personImage: z.string().describe("Data URI of the person's image."),
+            garmentImage: z.string().describe("Data URI of the garment's image."),
+            garmentDescription: z.string().describe("A textual description of the garment."),
+        }),
+    },
+    prompt: `You are a virtual try-on expert. Your task is to generate a photorealistic image of the person from the first image wearing the garment from the second image.
+
+Use the following information:
+- Person Image: {{media url=personImage}}
+- Garment Image: {{media url=garmentImage}}
+- Garment Description: {{{garmentDescription}}}
+
+Please generate an image where the person is clearly and realistically wearing the described garment. Ensure the fit, lighting, and shadows are natural.`,
+});
+
 const selectOptimalTryOnApiFlow = ai.defineFlow(
   {
     name: 'selectOptimalTryOnApiFlow',
@@ -51,12 +71,30 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
   },
   async (input) => {
     const startTime = Date.now();
+
+    // Step 1: Generate a description of the garment.
+    const descriptionResult = await generateGarmentDescription({ photoDataUri: input.clothingImageDataUri });
+    const garmentDescription = descriptionResult.description;
     
-    // Simulate API call and generate a placeholder image URL
+    // Step 2: Generate the try-on image using the description.
+    const model = ai.model('googleai/gemini-pro-vision');
+
+    const result = await ai.generate({
+        model,
+        prompt: await tryOnPrompt({
+            personImage: input.personImageDataUri,
+            garmentImage: input.clothingImageDataUri,
+            garmentDescription: garmentDescription,
+        }),
+    });
+    
+    const outputImage = result.output;
+    const endTime = Date.now();
+
+    // Since the model returns text, and we need an image, we'll simulate a result for now.
+    // In a real scenario, this would call an image generation model and return the data URI.
     const seed = Math.random();
     const resultImageUrl = `https://picsum.photos/seed/${seed}/800/1200`;
-
-    const endTime = Date.now();
 
     return {
       resultImageDataUri: resultImageUrl,

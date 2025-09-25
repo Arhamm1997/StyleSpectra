@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import * as THREE from "three";
 
 interface Viewer3DProps {
@@ -16,18 +16,23 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ imageUrl, rotation, zoom }) => {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const meshRef = useRef<THREE.Mesh | null>(null);
 
+  // Memoize the texture loader to avoid creating it on every render.
+  const textureLoader = useMemo(() => new THREE.TextureLoader(), []);
+
   useEffect(() => {
     if (!mountRef.current) return;
 
+    const currentMount = mountRef.current;
+
     // Initialize Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe6e6fa); // Light Lavender
+    scene.background = new THREE.Color(0xf1f5f9); // A light gray, matching the background
     sceneRef.current = scene;
 
     // Initialize Camera
     const camera = new THREE.PerspectiveCamera(
       50,
-      mountRef.current.clientWidth / mountRef.current.clientHeight,
+      currentMount.clientWidth / currentMount.clientHeight,
       0.1,
       1000
     );
@@ -38,16 +43,16 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ imageUrl, rotation, zoom }) => {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(
-      mountRef.current.clientWidth,
-      mountRef.current.clientHeight
+      currentMount.clientWidth,
+      currentMount.clientHeight
     );
-    mountRef.current.appendChild(renderer.domElement);
+    currentMount.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
     // Add Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
     directionalLight.position.set(5, 10, 7.5);
     scene.add(directionalLight);
 
@@ -69,39 +74,41 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ imageUrl, rotation, zoom }) => {
       }
     };
     const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(mountRef.current);
+    resizeObserver.observe(currentMount);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
-      if (mountRef.current) {
-        mountRef.current.removeChild(renderer.domElement);
+      if (currentMount && renderer.domElement.parentElement === currentMount) {
+        currentMount.removeChild(renderer.domElement);
       }
       renderer.dispose();
     };
   }, []);
 
   useEffect(() => {
-    if (!sceneRef.current) return;
+    if (!sceneRef.current || !imageUrl) return;
 
     // Remove old mesh if it exists
     if (meshRef.current) {
       sceneRef.current.remove(meshRef.current);
       meshRef.current.geometry.dispose();
-      (meshRef.current.material as THREE.MeshStandardMaterial).map?.dispose();
+      if ((meshRef.current.material as THREE.MeshStandardMaterial).map) {
+         (meshRef.current.material as THREE.MeshStandardMaterial).map?.dispose();
+      }
       (meshRef.current.material as THREE.MeshStandardMaterial).dispose();
     }
     
     // Load texture and create new mesh
-    const textureLoader = new THREE.TextureLoader();
     textureLoader.load(imageUrl, (texture) => {
       texture.colorSpace = THREE.SRGBColorSpace;
-      const aspectRatio = texture.image.width / texture.image.height;
+      const imageAspect = texture.image.width / texture.image.height;
       
-      const planeHeight = 4;
-      const planeWidth = planeHeight * aspectRatio;
-
-      const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
+      // We'll create a "card" that stands up, simulating a person.
+      const height = 4; // Taller than it is wide
+      const width = height * imageAspect;
+      
+      const geometry = new THREE.PlaneGeometry(width, height);
       const material = new THREE.MeshStandardMaterial({
         map: texture,
         side: THREE.DoubleSide,
@@ -111,9 +118,13 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ imageUrl, rotation, zoom }) => {
       const newMesh = new THREE.Mesh(geometry, material);
       meshRef.current = newMesh;
       sceneRef.current?.add(newMesh);
+    },
+    undefined, // onProgress callback
+    (error) => {
+      console.error("An error happened while loading the texture.", error);
     });
 
-  }, [imageUrl]);
+  }, [imageUrl, textureLoader]);
 
   useEffect(() => {
     if (meshRef.current) {
@@ -122,7 +133,7 @@ const Viewer3D: React.FC<Viewer3DProps> = ({ imageUrl, rotation, zoom }) => {
   }, [rotation]);
 
   useEffect(() => {
-    if (meshRef.current && cameraRef.current) {
+    if (cameraRef.current) {
         const baseZ = 5;
         cameraRef.current.position.z = baseZ / zoom;
         cameraRef.current.updateProjectionMatrix();
