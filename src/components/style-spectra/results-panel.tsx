@@ -13,7 +13,8 @@ import {
   ZoomOut,
   ArrowLeft,
   ArrowRight,
-  Expand
+  Expand,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -172,5 +173,3 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
 };
 
 export default ResultsPanel;
-
-    
