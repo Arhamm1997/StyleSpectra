@@ -197,9 +197,19 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <div className="aspect-[3/4] w-full rounded-lg border-2 border-dashed flex flex-col items-center justify-center text-center p-6 bg-muted/20">
-                      <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
-                      <h3 className="font-semibold text-lg text-foreground">Result</h3>
-                      <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
+                       {isProcessing ? (
+                        <>
+                           <Sparkles className="w-12 h-12 text-muted-foreground mb-4 animate-pulse"/>
+                           <h3 className="font-semibold text-lg text-foreground">Generating...</h3>
+                           <p className="text-sm text-muted-foreground mt-1">This might take a moment.</p>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-12 h-12 text-muted-foreground mb-4"/>
+                          <h3 className="font-semibold text-lg text-foreground">Result</h3>
+                          <p className="text-sm text-muted-foreground mt-1">Your generated image will appear here.</p>
+                        </>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

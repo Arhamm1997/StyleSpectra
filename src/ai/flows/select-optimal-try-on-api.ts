@@ -52,30 +52,49 @@ const selectOptimalTryOnApiFlow = ai.defineFlow(
   async (input) => {
     const startTime = Date.now();
 
-    const { media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
+    // Note: Using gemini-pro-vision as it's less restrictive for demos.
+    // For higher quality, a dedicated image generation model would be better.
+    const { output } = await ai.generate({
+      model: 'googleai/gemini-pro-vision',
       prompt: [
         { media: { url: input.personImageDataUri } },
         { media: { url: input.clothingImageDataUri } },
-        { text: `Virtually try on the provided garment on the person in the image. Enhance fitting: ${input.enhanceFitting}, Preserve details: ${input.preserveDetails}, Adjust lighting: ${input.lightingAdjustment}, Generate shadows: ${input.shadowGeneration}.` },
+        { text: `You are a virtual try-on assistant. Your task is to generate a realistic image of the person wearing the provided clothing item. 
+        
+        Follow these instructions precisely:
+        1.  Take the clothing item from the second image and place it on the person in the first image.
+        2.  Ensure the fit is natural and respects the person's pose and body shape.
+        3.  Maintain the original background from the person's image.
+        4.  Preserve the person's facial features, hair, and skin tone. Do not change them.
+        5.  The final output MUST be only the generated image. Do not add any text, descriptions, or commentary.
+        
+        Settings to consider:
+        - Enhance fitting: ${input.enhanceFitting}
+        - Preserve details: ${input.preserveDetails}
+        - Adjust lighting: ${input.lightingAdjustment}
+        - Generate shadows: ${input.shadowGeneration}` },
       ],
-      config: {
-        responseModalities: ['IMAGE'],
+       config: {
+        // Lower temperature for more predictable, less "creative" results
+        temperature: 0.2, 
       },
     });
 
     const endTime = Date.now();
     const processingTime = endTime - startTime;
+    
+    const mediaPart = output?.content[0]?.media;
 
-    if (!media?.url) {
-      throw new Error('Image generation failed.');
+    if (!mediaPart?.url) {
+      // Throw an error if no image was generated, which can happen with safety flags.
+      throw new Error('Image generation failed or returned no content. This may be due to safety settings or model limitations.');
     }
 
     return {
-      resultImageDataUri: media.url,
+      resultImageDataUri: mediaPart.url,
       qualityScore: 8.5, // Placeholder score
       processingTime: processingTime,
-      apiUsed: 'Gemini 2.5 Flash Image',
+      apiUsed: 'Gemini Pro Vision',
     };
   }
 );

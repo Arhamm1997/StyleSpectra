@@ -78,7 +78,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, onRetry, is3DEnable
         {is3DEnabled ? (
           <Viewer3D imageUrl={result.resultImageDataUri} rotation={rotation} zoom={zoom} />
         ) : (
-          <Image src={result.resultImageDataUri} alt="Try-on result" layout="fill" objectFit="contain" />
+          <Image src={result.resultImageDataUri} alt="Try-on result" fill style={{ objectFit: 'contain' }} />
         )}
         <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button size="icon" variant="outline" onClick={() => { /* handle fullscreen */ }} className="h-7 w-7"><ZoomIn className="h-4 w-4"/></Button>
